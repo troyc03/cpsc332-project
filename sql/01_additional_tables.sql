@@ -4,6 +4,21 @@
 -- Values are World Bank observations; see DataNote for years other than 2023.
 USE world;
 
+ALTER TABLE City
+    ADD CONSTRAINT fk_city_country
+    FOREIGN KEY (CountryCode) REFERENCES Country(Code)
+    ON UPDATE CASCADE ON DELETE RESTRICT;
+
+ALTER TABLE CountryLanguage
+    ADD CONSTRAINT fk_language_country
+    FOREIGN KEY (CountryCode) REFERENCES Country(Code)
+    ON UPDATE CASCADE ON DELETE RESTRICT;
+
+ALTER TABLE Country
+    ADD CONSTRAINT fk_country_capital
+    FOREIGN KEY (Capital) REFERENCES City(ID)
+    ON UPDATE CASCADE ON DELETE SET NULL;
+
 CREATE TABLE IF NOT EXISTS EconomicIndicator (
     CountryCode CHAR(3) NOT NULL,
     IndicatorYear SMALLINT NOT NULL,
