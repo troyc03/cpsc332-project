@@ -24,7 +24,7 @@ The extension script expects the original `world.Country`, `world.City`, and `wo
 
 ## Important team checks
 
-- The indicator values are clearly labeled illustrative/sample data, not verified UN or World Bank statistics. Replace or cite them before presenting findings as real-world facts.
+- The indicator values are World Bank observations for 24 countries, written into `sql/01_additional_tables.sql` by `scripts/build_inserts.py`. Every row has reporting year 2023 and holds the latest value up to 2023. When a value is older, its year is recorded in `DataNote`. Values the World Bank does not publish are left empty (NULL). Cite the World Bank as the source.
 - Confirm every query returns at least four rows on the team's actual MySQL installation. The queries are designed around the included sample rows, but the team must execute and document the results.
 - Review query originality and adjust the wording/analysis to reflect your team's own investigation.
 - Update the ER diagram and physical model; the existing diagram files are the original baseline, not the completed design.
@@ -42,7 +42,7 @@ The assignment calls for at least three additional tables, primary and foreign k
 - `docs/report-draft.md`: completed narrative draft and query-purpose summary; actual query outputs, results interpretations, ERD/model images, and final Word formatting still require team work.
 - `docs/presentation-outline.md`: 10-slide plan with speaker notes and demo checklist.
 - `docs/project-finalization-status.md`: remaining local validation and submission checklist.
-- `docs/data-sources.md`: candidate indicator source references. The inserted values remain synthetic and are not sourced statistics.
+- `docs/data-sources.md`: World Bank indicator references for the values loaded into the extension tables.
 
 
 ## Local SQL validation (MySQL Workbench)
@@ -51,7 +51,7 @@ The Python validator is not required. After loading the base schema and addition
 ## Data retrieval and schema checks
 
 - `sql/03_schema_verification.sql`: run after the extension script to inspect PK/FK metadata, row counts, duplicate composite keys, and orphan country codes. Expected duplicate/orphan checks return no rows.
-- `scripts/fetch_worldbank_data.py`: retrieves traceable World Bank indicator observations for the sample countries (2019–2023) into `data/worldbank_observations.csv`; it does not load the database or replace the illustrative SQL inserts.
+- `scripts/fetch_worldbank_data.py`: retrieves traceable World Bank indicator observations for the 24 sample countries (2010 to 2023) into `data/worldbank_observations.csv`. `scripts/build_inserts.py` then writes the latest observation per country and indicator (up to 2023) into the INSERT statements of `sql/01_additional_tables.sql`.
 - `docs/data-retrieval.md`: explains the indicator mapping, provenance fields, and year-alignment requirements.
 
 Run the retrieval script with Python 3:

@@ -1,12 +1,13 @@
 # World Bank data retrieval and provenance
 
-The current extension inserts illustrative values. For traceable observations, use the downloader:
+The extension tables are loaded from World Bank observations. To refresh them, run the downloader and then the generator:
 
 ```bash
 python3 scripts/fetch_worldbank_data.py
+python3 scripts/build_inserts.py
 ```
 
-It writes `data/worldbank_observations.csv` and does not modify the database. Each record includes the country ISO3 code, indicator code and label, observation year, value, unit field, API URL, and retrieval date. The script requests 2019–2023 values for the 16 country sample. Missing observations are omitted, not fabricated or interpolated.
+The downloader writes `data/worldbank_observations.csv` and does not modify the database. Each record includes the country ISO3 code, indicator code and label, observation year, value, unit field, API URL, and retrieval date. The script requests 2010 to 2023 values for the 24 country sample. Missing observations are omitted, not fabricated or interpolated.
 
 The API provides programmatic indicator data and JSON responses without requiring an API key. See World Bank API documentation:
 - API V2 indicators overview: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
@@ -18,7 +19,7 @@ The API provides programmatic indicator data and JSON responses without requirin
 |---|---|---|
 | GDP per capita | NY.GDP.PCAP.CD | Current US dollars per person |
 | Unemployment rate | SL.UEM.TOTL.ZS | Percent of labor force, modeled ILO estimate |
-| Poverty rate | SI.POV.DDAY | Headcount at $2.15/day, 2017 PPP; not interchangeable with national poverty rates |
+| Poverty rate | SI.POV.DDAY | Headcount at $3.00/day, 2021 PPP; not interchangeable with national poverty rates |
 | Health expenditure | SH.XPD.CHEX.GD.ZS | Current health spending as % GDP |
 | Physicians | SH.MED.PHYS.ZS | Physicians per 1,000 people |
 | Maternal mortality | SH.STA.MMRT | Modeled deaths per 100,000 live births |
@@ -26,6 +27,8 @@ The API provides programmatic indicator data and JSON responses without requirin
 | Education expenditure | SE.XPD.TOTL.GD.ZS | Government expenditure on education as % GDP |
 | Tertiary enrollment | SE.TER.ENRR | Gross tertiary enrollment, percent; can exceed 100% |
 
-## Important integration note
+## How the CSV becomes SQL
 
-This CSV is a source audit/extract, not a direct SQL loader. The extension tables have one year field per country-observation and the current investigation queries expect aligned years across indicator tables. Before replacing illustrative inserts, select a common observation year per country across the required indicators (or revise joins to handle indicator-specific years explicitly), and document missingness. Do not treat the values in the CSV as interchangeable with the current illustrative rows until the SQL mapping and year alignment have been reviewed. The downloaded CSV itself is reproducible evidence of source retrieval; use it to record actual chosen values and update the report with the exact years and units.
+`scripts/build_inserts.py` reads the CSV and rewrites the INSERT statements in `sql/01_additional_tables.sql`. Each row uses reporting year 2023 and takes the latest value up to 2023 for every column. When a value comes from an earlier year, that year is written in the row's `DataNote`. When the World Bank has no value, the column is empty (NULL). Only poverty, literacy, and education spending allow this.
+
+Because the years can differ inside one row, some queries compare values from different years for the same country. State this limit in the report.
