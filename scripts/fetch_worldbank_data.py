@@ -12,11 +12,12 @@ from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-COUNTRIES = ["AFG", "ARG", "AUS", "BRA", "CAN", "CHN", "DEU", "EGY", "FRA", "GBR", "IND", "JPN", "MEX", "NLD", "USA", "ZAF"]
+COUNTRIES = ["AFG", "ARG", "AUS", "BRA", "CAN", "CHN", "DEU", "EGY", "FRA", "GBR", "IND", "JPN", "MEX", "NLD", "USA", "ZAF",
+             "IDN", "TUR", "PER", "COL", "PHL", "PRT", "ESP", "ITA"]
 INDICATORS = {
     "NY.GDP.PCAP.CD": "GDP per capita, current US$",
     "SL.UEM.TOTL.ZS": "Unemployment, total (% of labor force)",
-    "SI.POV.DDAY": "Poverty headcount ratio at $2.15/day (2017 PPP)",
+    "SI.POV.DDAY": "Poverty headcount ratio at $3.00/day (2021 PPP)",
     "SH.XPD.CHEX.GD.ZS": "Current health expenditure (% of GDP)",
     "SH.MED.PHYS.ZS": "Physicians (per 1,000 people)",
     "SH.STA.MMRT": "Maternal mortality ratio (modeled, per 100,000 live births)",
@@ -24,7 +25,7 @@ INDICATORS = {
     "SE.XPD.TOTL.GD.ZS": "Government expenditure on education (% of GDP)",
     "SE.TER.ENRR": "School enrollment, tertiary (% gross)",
 }
-START_YEAR, END_YEAR = 2019, 2023
+START_YEAR, END_YEAR = 2010, 2023
 OUT = Path(__file__).resolve().parents[1] / "data" / "worldbank_observations.csv"
 
 def fetch_indicator(code):
