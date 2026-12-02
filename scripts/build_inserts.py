@@ -56,7 +56,9 @@ for table, cols in TABLES.items():
                + ",\n".join(rows) + ";\n")
 
 text = SQL.read_text(encoding="utf-8")
-assert not missing, "no World Bank value for required columns: " + ", ".join(missing)
-assert MARK in text, "data marker missing from SQL file"
+if missing:
+    raise SystemExit("no World Bank value for required columns: " + ", ".join(missing))
+if MARK not in text:
+    raise SystemExit("data marker missing from SQL file")
 SQL.write_text(text.split(MARK)[0] + "".join(out), encoding="utf-8")
 print(f"{len(countries)} countries written to {SQL.name}")
