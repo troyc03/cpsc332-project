@@ -31,13 +31,18 @@ with open(ROOT / "data" / "worldbank_observations.csv", encoding="utf-8") as han
 countries = sorted({c for c, _ in latest})
 assert len(countries) >= 20, "assignment needs at least 20 rows per table"
 
+NULLABLE = {"PovertyRatePct", "LiteracyRatePct", "EducationExpenditurePctGDP"}
+missing = []
+
 out = [MARK]
 for table, cols in TABLES.items():
     rows = []
     for c in countries:
         values, older = [], []
-        for _, code, short in cols:
+        for col, code, short in cols:
             year, value = latest.get((c, code), (None, None))
+            if value is None and col not in NULLABLE:
+                missing.append(f"{c} {col}")
             values.append("NULL" if value is None else f"{value:.2f}")
             if year is None:
                 older.append(f"{short} unknown")
@@ -51,6 +56,9 @@ for table, cols in TABLES.items():
                + ",\n".join(rows) + ";\n")
 
 text = SQL.read_text(encoding="utf-8")
-assert MARK in text, "data marker missing from SQL file"
+if missing:
+    raise SystemExit("no World Bank value for required columns: " + ", ".join(missing))
+if MARK not in text:
+    raise SystemExit("data marker missing from SQL file")
 SQL.write_text(text.split(MARK)[0] + "".join(out), encoding="utf-8")
 print(f"{len(countries)} countries written to {SQL.name}")

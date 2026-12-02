@@ -42,3 +42,8 @@ FROM EducationIndicator GROUP BY CountryCode, IndicatorYear HAVING COUNT(*) > 1;
 SELECT e.CountryCode FROM EconomicIndicator e LEFT JOIN Country c ON c.Code=e.CountryCode WHERE c.Code IS NULL;
 SELECT h.CountryCode FROM HealthIndicator h LEFT JOIN Country c ON c.Code=h.CountryCode WHERE c.Code IS NULL;
 SELECT d.CountryCode FROM EducationIndicator d LEFT JOIN Country c ON c.Code=d.CountryCode WHERE c.Code IS NULL;
+
+-- 6. Rows that use an earlier year or have an unknown value (DataNote says which).
+SELECT 'EconomicIndicator' AS TableName, COUNT(*) AS RowsWithNotes FROM EconomicIndicator WHERE DataNote <> 'World Bank'
+UNION ALL SELECT 'HealthIndicator', COUNT(*) FROM HealthIndicator WHERE DataNote <> 'World Bank'
+UNION ALL SELECT 'EducationIndicator', COUNT(*) FROM EducationIndicator WHERE DataNote <> 'World Bank';

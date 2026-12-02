@@ -15,10 +15,10 @@ This repository contains the team's starter materials for the Fall 2026 CPSC 332
 
 Tested design target: MySQL 8.0.16+ (the added schema uses enforced `CHECK` constraints).
 
-1. Create/import the supplied base database by running `world-mysql-creation-file.sql`.
-2. Run `sql/01_additional_tables.sql` in the same MySQL session or connection.
-3. Run `sql/02_investigation_queries.sql` one query at a time and record the row count and a screenshot/export of each result.
-4. Update the ER diagram and physical model to match the resulting schema.
+1. If the `world` database already exists, run `sql/00_reset.sql` first. It removes the old copy so the base script can run again.
+2. Create/import the supplied base database by running `world-mysql-creation-file.sql`.
+3. Run `sql/01_additional_tables.sql` in the same MySQL session or connection.
+4. Run `sql/02_investigation_queries.sql` one query at a time and record the row count and a screenshot/export of each result.
 
 The extension script expects the original `world.Country`, `world.City`, and `world.CountryLanguage` tables to exist. It does not replace or modify the supplied seed data.
 

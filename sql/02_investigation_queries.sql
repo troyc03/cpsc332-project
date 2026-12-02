@@ -3,6 +3,10 @@
 -- MySQL 8.0+. The 20 queries are starter drafts; validate row counts locally.
 -- Queries 1-10 use JOINs. Queries 11-20 use subqueries.
 -- Every query combines at least one original World table with an added indicator table.
+-- Years: every indicator row is labeled 2023, but some values come from an earlier year.
+-- The DataNote column in each indicator table says which. Queries join on the 2023 label,
+-- so some countries are compared across different years. Run sql/03_schema_verification.sql
+-- (check 6) to count the affected rows.
 
 USE world;
 
