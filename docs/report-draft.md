@@ -1,6 +1,6 @@
 # UN World Database Investigation
 
-**Team:** [Confirm team/project name]  
+**Team:** Group 1
 **Course:** CPSC 332, Fall 2026  
 **Team members:** Troy Chin, Dominik Pelikan, Mohit Sharma, Armin Tehrani  
 **Draft date:** November 26, 2026
