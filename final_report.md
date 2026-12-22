@@ -13,7 +13,7 @@ This project extends the MySQL World teaching database to investigate relationsh
 
 Population, city records, languages, income, poverty, education, and health measures describe different aspects of a country's context. Combining them can support descriptive comparisons, but an association in this sample does not establish that one factor causes another. The investigations demonstrate relational queries and frame questions rather than make policy claims.
 
-The added indicator tables currently contain illustrative sample values for 16 countries in 2023. These values are synthetic and are not official measurements. The classic World database is a teaching dataset and may reflect a different time period. The combined data therefore has temporal and representational limitations.
+The added indicator tables contain World Bank observations for 24 countries. The repository includes a provenance CSV with the country, indicator code, observation year, value, source API URL, and retrieval date (December 1, 2026). The SQL generator selects the latest available observation for each country and indicator up to 2023. Each SQL row is labeled with IndicatorYear 2023 as the reporting cutoff; when an individual indicator value comes from an earlier year, that actual year is noted in DataNote. Missing values are stored as NULL where the schema permits them. The classic World database is a teaching dataset and may reflect a different time period, so the combined data has temporal and representational limitations.
 
 ## Database Development Process
 
@@ -37,7 +37,7 @@ The logical model centers on Country and connects it to City, CountryLanguage, a
 
 ### Data and limitations
 
-The extension seed data is illustrative, not sourced statistics, and must not be attributed to the World Bank, United Nations, or another organization. The repository includes a retrieval script that collects World Bank observations into a provenance CSV; it does not load those observations into MySQL. Before replacing sample rows, the team must choose actual observations, handle missing values, align years across indicators, update the SQL, and document source, units, year, URL, and retrieval date. The current sample is small and nonrandom, and the base World records and 2023 sample may not be temporally aligned. Country-level measures joined to city or language records remain national measures, not city- or language-level outcomes.
+The extension seed data is based on World Bank indicator observations, not synthetic sample values. `scripts/fetch_worldbank_data.py` retrieves the observations into `data/worldbank_observations.csv`, and `scripts/build_inserts.py` generates the INSERT statements in `sql/01_additional_tables.sql` from that CSV. The SQL contains 24 country rows in each added indicator table. The script uses the latest available observation up to 2023 for each country-indicator pair. Although the row's IndicatorYear is 2023, individual values can come from earlier years; the DataNote field identifies those earlier years. NULL indicates that an optional indicator value was unavailable. The sample is limited to 24 selected countries and the base World records may not align temporally with every indicator observation. Country-level measures joined to city or language records remain national measures, not city- or language-level outcomes.
 
 ## Database Investigation
 
@@ -52,7 +52,7 @@ The SQL file `sql/02_investigation_queries.sql` contains 20 queries: Q01–Q10 a
 | Q03 | Explore official-language records alongside literacy and education spending. Language records are demographic context, not evidence that language causes literacy. |
 | Q04 | Compare health spending, physician density, and maternal mortality across continents. |
 | Q05 | Compare large listed cities with country-level physician density and health spending; these are national measures. |
-| Q06 | Relate listed city populations to country-level GDP per capita and poverty sample values. |
+| Q06 | Relate listed city populations to country-level GDP per capita and poverty rates. |
 | Q07 | Compare education expenditure, tertiary enrollment, literacy, and income. |
 | Q08 | Explore official-language population shares in the context of country-level poverty and income. |
 | Q09 | Compare country population and listed-city coverage with literacy and tertiary enrollment. City coverage may reflect source coverage, not a complete urban census. |
@@ -82,13 +82,13 @@ The SQL file `sql/02_investigation_queries.sql` contains 20 queries: Q01–Q10 a
 | Q01–Q10 JOIN queries | Run all 10; each must return at least 4 rows | Pending local execution |
 | Q11–Q20 subquery queries | Run all 10; each must return at least 4 rows | Pending local execution |
 
-**Results interpretation:** [Insert only observations supported by actual output. Describe patterns and exceptions, not causal explanations. Do not present synthetic values as official national statistics.]
+**Results interpretation:** [Insert only observations supported by actual output. Describe patterns and exceptions, not causal explanations. Interpret indicator values with their actual observation years in DataNote; do not describe every value as a 2023 observation.]
 
 ## Summary
 
 The project demonstrates how a relational schema can connect a central Country entity with demographic, urban, language, and annual indicator information. The added country-year tables illustrate composite keys, foreign keys, integrity constraints, and domain separation. The 20 investigations practice joins, subquery filters, grouping, and sample-average comparisons.
 
-A key technical lesson is that query logic and data assumptions must be checked together. Joining annual indicators requires year alignment, and joining country-level measures to city or language records can multiply rows. Aggregate queries must account for that multiplicity, while comparisons must respect each table's data grain. The final report should include verified row counts and output-based findings after local execution. Remaining limitations include synthetic sample values, the selected country sample, historical base data, temporal mismatch, and the absence of causal analysis.
+A key technical lesson is that query logic and data assumptions must be checked together. Joining annual indicators requires year alignment, and joining country-level measures to city or language records can multiply rows. Aggregate queries must account for that multiplicity, while comparisons must respect each table's data grain. The final report should include verified row counts and output-based findings after local execution. Remaining limitations include the selected 24-country sample, historical base data, differing observation years among indicators, and the absence of causal analysis.
 
 ## References
 
@@ -104,4 +104,4 @@ World Bank. (n.d.). *Current health expenditure (% of GDP)*. https://data.worldb
 
 World Bank. (n.d.). *Literacy rate, adult total (% of people ages 15 and above)*. https://data.worldbank.org/indicator/SE.ADT.LITR.ZS
 
-> References are candidate documentation for definitions and retrieval. Because the SQL seed rows are synthetic and the retrieval script has not been integrated into the database, do not claim these sources supplied the inserted values. Cite only sources actually consulted for the final data and claims.
+> The SQL seed rows are generated from the World Bank API observations preserved in `data/worldbank_observations.csv`. Cite the World Bank indicator definitions and the API documentation when describing the data. The `DataNote` column should be consulted for indicator values that predate 2023.
